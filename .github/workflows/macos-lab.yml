@@ -214,6 +214,7 @@ jobs:
         run: |
           rm -rf UniXNU/out/feeds/UniXNU-sm8550-common-*
           rm -rf NativeMetal/target
+          rm -f "${{ steps.refs.outputs.work_dir }}/runtime/data.dbr"
 
       - name: Install build tools
         run: |
