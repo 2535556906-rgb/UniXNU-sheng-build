@@ -168,6 +168,11 @@ jobs:
             device/drivers/Ath12kWifi/deps
             device/.cache/firmware
 
+      - name: Drop stale huanmeng source caches
+        run: |
+          rm -rf UniXNU/out/feeds/UniXNU-sm8550-common-*
+          rm -rf NativeMetal/target
+
       - name: Install build tools
         run: |
           brew install dtc llvm lld cmake mtools ninja bison pkgconf rustup unifdef openssl@3 zstd blacktop/tap/ipsw glslang
