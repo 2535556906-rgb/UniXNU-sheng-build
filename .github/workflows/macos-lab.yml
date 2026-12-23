@@ -105,8 +105,8 @@ jobs:
       - name: Check out NativeMetal sources
         uses: actions/checkout@v4
         with:
-          repository: UniXNU/NativeMetal
-          ref: ${{ steps.refs.outputs.nativemetal_ref }}
+          repository: zus12873/NativeMetal
+          ref: huanmeng/20261223
           path: NativeMetal
       - name: Check out firmware sources
         uses: actions/checkout@v4
@@ -118,6 +118,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+
+      - name: Pin huanmeng shared SoC source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          old_commit = "507be685956d29a7e0f256f44547b732618c5375"
+          new_commit = "1c97c2882f24ddc1272aedeeaae31ce715bce26d"
+          for name in ("feeds.toml", "unixnu.lock"):
+              path = Path("device") / name
+              text = path.read_text()
+              text = text.replace(
+                  "https://github.com/UniXNU/UniXNU-sm8550-common.git",
+                  "https://github.com/zus12873/UniXNU-sm8550-common.git",
+              )
+              text = text.replace(old_commit, new_commit)
+              path.write_text(text)
+          PY
 
       - name: Select Xcode
         run: |
