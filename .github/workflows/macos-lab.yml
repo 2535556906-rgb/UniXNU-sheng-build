@@ -111,8 +111,8 @@ jobs:
       - name: Check out firmware sources
         uses: actions/checkout@v4
         with:
-          repository: UniXNU/uefi-sheng
-          ref: 39e7a6ea91b80941cdf9e1dafaad7264909c2d06
+          repository: zus12873/uefi-sheng
+          ref: 259f92d74f14ff0fadb9cf16f95787da4f9ac39e
           path: uefi-sheng
           submodules: recursive
       - name: Check out huanmeng local driver modules
@@ -310,6 +310,7 @@ jobs:
             --unixnu ../UniXNU \
             --uefi ../uefi-sheng \
             --no-deps \
+            --target RELEASE \
             --kernel-arg dp=3 \
             --kernel-arg gpu-acd=1 \
             --kernel-arg gpu-ifpc=1 \
