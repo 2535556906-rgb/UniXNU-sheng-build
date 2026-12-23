@@ -309,7 +309,6 @@ jobs:
             --unixnu ../UniXNU \
             --uefi ../uefi-sheng \
             --no-deps \
-            --target RELEASE \
             --kernel-arg dp=3 \
             --kernel-arg gpu-acd=1 \
             --kernel-arg gpu-ifpc=1 \
