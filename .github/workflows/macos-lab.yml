@@ -115,9 +115,51 @@ jobs:
           ref: 39e7a6ea91b80941cdf9e1dafaad7264909c2d06
           path: uefi-sheng
           submodules: false
+      - name: Check out huanmeng local driver modules
+        uses: actions/checkout@v4
+        with:
+          repository: zus12873/ArmDTPlatform
+          ref: 0ad6457f0da4867e402c65dba9eb990092d35507
+          path: local-deps/ArmDTPlatform
+          submodules: false
+      - name: Check out huanmeng QcomDwc3
+        uses: actions/checkout@v4
+        with:
+          repository: zus12873/QcomDwc3
+          ref: cea6ab39ae792ce433e1e947c4e7f5148f903cd3
+          path: local-deps/QcomDwc3
+          submodules: false
+      - name: Check out huanmeng GopFramebuffer
+        uses: actions/checkout@v4
+        with:
+          repository: zus12873/GopFramebuffer
+          ref: 3c25590c4a5540e0cd4d070a345fffaa9b69742c
+          path: local-deps/GopFramebuffer
+          submodules: false
+      - name: Check out huanmeng Ath12kWifi
+        uses: actions/checkout@v4
+        with:
+          repository: zus12873/Ath12kWifi
+          ref: 3c88f01029792fe5850d53aa4835265b0e166ff1
+          path: local-deps/Ath12kWifi
+          submodules: false
+      - name: Check out huanmeng SM8550 shared SoC kit
+        uses: actions/checkout@v4
+        with:
+          repository: zus12873/UniXNU-sm8550-common
+          ref: 1c97c2882f24ddc1272aedeeaae31ce715bce26d
+          path: local-deps/UniXNU-sm8550-common
+          submodules: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+
+      - name: Fetch huanmeng Ath12kWifi Linux sources
+        working-directory: local-deps/Ath12kWifi
+        run: |
+          if [ ! -d deps/linux ]; then
+            python3 tools/fetch-sources.py
+          fi
 
       - name: Pin huanmeng shared SoC source
         run: |
@@ -255,6 +297,9 @@ jobs:
       - name: Build images
         id: build-images
         working-directory: device
+        env:
+          QCOM_DWC3_DIR: ${{ github.workspace }}/local-deps/QcomDwc3
+          ATH12K_WIFI_DIR: ${{ github.workspace }}/local-deps/Ath12kWifi
         run: |
           scripts/package.sh \
             --os macos-27 \
@@ -262,7 +307,18 @@ jobs:
             --ram "${{ inputs.ram }}" \
             --gpu-backend native \
             --unixnu ../UniXNU \
-            --uefi ../uefi-sheng
+            --uefi ../uefi-sheng \
+            --no-deps \
+            --target RELEASE \
+            --kernel-arg dp=3 \
+            --kernel-arg gpu-acd=1 \
+            --kernel-arg gpu-ifpc=1 \
+            --kernel-arg aks-keybag=0 \
+            --local-module "ArmDTPlatform=$GITHUB_WORKSPACE/local-deps/ArmDTPlatform" \
+            --local-module "QcomDwc3=$GITHUB_WORKSPACE/local-deps/QcomDwc3" \
+            --local-module "GopFramebuffer=$GITHUB_WORKSPACE/local-deps/GopFramebuffer" \
+            --local-module "Ath12kWifi=$GITHUB_WORKSPACE/local-deps/Ath12kWifi" \
+            --local-module "kit:Sm8550Platform=$GITHUB_WORKSPACE/local-deps/UniXNU-sm8550-common/kits/Sm8550Platform"
 
       - name: Build root storage
         if: inputs.root_storage
