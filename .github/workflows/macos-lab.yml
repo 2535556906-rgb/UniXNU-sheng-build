@@ -6,7 +6,7 @@ on:
       core_ref:
         description: UniXNU core branch or commit (empty matches this branch if present, else main)
         type: string
-        default: ""
+        default: "huanmeng/20261223"
       page_size:
         description: CPU page size (16k default 16K/4K hybrid; 4k optional)
         type: choice
@@ -91,12 +91,14 @@ jobs:
       - name: Check out device sources
         uses: actions/checkout@v4
         with:
+          repository: zus12873/UniXNU-sheng
+          ref: huanmeng/20261223
           path: device
           submodules: recursive
       - name: Check out core sources
         uses: actions/checkout@v4
         with:
-          repository: UniXNU/UniXNU
+          repository: zus12873/UniXNU
           ref: ${{ steps.refs.outputs.core_ref }}
           path: UniXNU
           submodules: recursive
