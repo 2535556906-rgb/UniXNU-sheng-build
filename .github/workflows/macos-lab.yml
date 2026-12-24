@@ -154,24 +154,6 @@ jobs:
         with:
           python-version: '3.14'
 
-      - name: Apply UEFI SEC release debug constructor guard
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('uefi-sheng/Silicon/Silicium/SiliciumPkg/Sec/Sec.c')
-          text = p.read_text(encoding='utf-8')
-          decl = 'extern RETURN_STATUS EFIAPI BaseDebugLibSerialPortConstructor (VOID);'
-          call = '  BaseDebugLibSerialPortConstructor ();'
-          if decl not in text or call not in text:
-              raise SystemExit('UEFI SEC debug constructor lines not found')
-          guard = '#ifndef MDEPKG_NDEBUG\n'
-          if guard + decl not in text:
-              text = text.replace(decl, '#ifndef MDEPKG_NDEBUG\n' + decl + '\n#endif', 1)
-          if guard + call not in text:
-              text = text.replace(call, '#ifndef MDEPKG_NDEBUG\n' + call + '\n#endif', 1)
-          p.write_text(text, encoding='utf-8')
-          PY
-
       - name: Fetch huanmeng Ath12kWifi Linux sources
         working-directory: local-deps/Ath12kWifi
         run: |
@@ -328,7 +310,6 @@ jobs:
             --unixnu ../UniXNU \
             --uefi ../uefi-sheng \
             --no-deps \
-            --target RELEASE \
             --kernel-arg dp=3 \
             --kernel-arg gpu-acd=1 \
             --kernel-arg gpu-ifpc=1 \
