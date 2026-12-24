@@ -150,6 +150,34 @@ jobs:
           ref: 1c97c2882f24ddc1272aedeeaae31ce715bce26d
           path: local-deps/UniXNU-sm8550-common
           submodules: false
+      - name: Patch UEFI SEC release debug constructor guard
+        run: |
+          cat > "$RUNNER_TEMP/uefi-release-sec.patch" <<'PATCH'
+          diff --git a/Silicon/Silicium/SiliciumPkg/Sec/Sec.c b/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+          --- a/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+          +++ b/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+          @@ -26,7 +26,9 @@ extern UINT64  gSecEntryArg0;
+           // Helper.S: clean and invalidate every data cache level by set/way (see there).
+           extern VOID SecCleanInvalidateDataCacheAll (VOID);
+           
+          +#ifndef MDEPKG_NDEBUG
+           extern RETURN_STATUS EFIAPI BaseDebugLibSerialPortConstructor (VOID);
+          +#endif
+           extern RETURN_STATUS EFIAPI ExtractGuidedSectionLibConstructor (VOID);
+           extern RETURN_STATUS EFIAPI ArmMmuBaseLibConstructor (VOID);
+           extern RETURN_STATUS EFIAPI LzmaDecompressLibConstructor (VOID);
+          @@ -181,7 +183,9 @@ SecMain (VOID)
+           
+             // Run Library Cconstructors
+             DEBUG ((EFI_D_WARN, "SEC: constructor debug\n"));
+          +#ifndef MDEPKG_NDEBUG
+             BaseDebugLibSerialPortConstructor ();
+          +#endif
+             DEBUG ((EFI_D_WARN, "SEC: constructor guided-section\n"));
+             ExtractGuidedSectionLibConstructor ();
+             DEBUG ((EFI_D_WARN, "SEC: constructor mmu\n"));
+          PATCH
+          git -C uefi-sheng apply "$RUNNER_TEMP/uefi-release-sec.patch"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
@@ -310,6 +338,7 @@ jobs:
             --unixnu ../UniXNU \
             --uefi ../uefi-sheng \
             --no-deps \
+            --target RELEASE \
             --kernel-arg dp=3 \
             --kernel-arg gpu-acd=1 \
             --kernel-arg gpu-ifpc=1 \
