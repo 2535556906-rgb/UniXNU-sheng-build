@@ -164,10 +164,12 @@ jobs:
           call = '  BaseDebugLibSerialPortConstructor ();'
           if decl not in text or call not in text:
               raise SystemExit('UEFI SEC debug constructor lines not found')
-          if '#ifndef MDEPKG_NDEBUG' not in text:
+          guard = '#ifndef MDEPKG_NDEBUG\n'
+          if guard + decl not in text:
               text = text.replace(decl, '#ifndef MDEPKG_NDEBUG\n' + decl + '\n#endif', 1)
+          if guard + call not in text:
               text = text.replace(call, '#ifndef MDEPKG_NDEBUG\n' + call + '\n#endif', 1)
-              p.write_text(text, encoding='utf-8')
+          p.write_text(text, encoding='utf-8')
           PY
 
       - name: Fetch huanmeng Ath12kWifi Linux sources
